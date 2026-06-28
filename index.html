@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5b123b" />
+  <title>Varmisha Premium Mobile Invitation</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="petals" aria-hidden="true"><span>🌸</span><span>❀</span><span>🌸</span><span>✿</span><span>🌸</span></div>
+
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="assets/audio/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main id="intro" class="intro">
+    <section class="intro-card">
+      <div class="lotus">🌸</div>
+      <p class="eyebrow">Premium Mobile Invitation</p>
+      <h1>Varmisha<br><span>மஞ்சள் நீராட்டு விழா</span></h1>
+      <p class="date">Thursday • August 27 • 2026</p>
+      <button id="beginBtn" class="begin-btn">🎵 Begin Invitation</button>
+      <a class="browser-btn" href="intent://varmisha.netlify.app/#Intent;scheme=https;package=com.android.chrome;end">🌐 Open Full Screen</a>
+      <p class="hint">Tap once to begin with music</p>
+    </section>
+  </main>
+
+  <section id="app" class="app hidden" aria-label="Invitation viewer">
+    <div id="frame" class="phone-frame">
+      <div id="viewer" class="viewer">
+        <div id="loading" class="loading">Loading...</div>
+        <img id="pageImage" src="" alt="Varmisha invitation page" draggable="false" />
+        <button id="prevZone" class="nav-zone nav-prev" aria-label="Previous page"></button>
+        <button id="nextZone" class="nav-zone nav-next" aria-label="Next page"></button>
+      </div>
+
+      <button id="homeBtn" class="float-btn home-btn" aria-label="Go home">⌂</button>
+      <button id="musicBtn" class="float-btn music-btn" aria-label="Play or pause music">♪</button>
+      <button id="qrBtn" class="float-btn qr-btn" aria-label="Show QR code">QR</button>
+
+      <div class="bottom-bar">
+        <button id="prevBtn" class="circle-btn" aria-label="Previous page">‹</button>
+        <div class="progress-wrap">
+          <div id="pageCount" class="page-count">1 / 12</div>
+          <div id="dots" class="dots"></div>
+        </div>
+        <button id="nextBtn" class="circle-btn" aria-label="Next page">›</button>
+      </div>
+
+      <div id="finalActions" class="final-actions hidden">
+        <a href="https://forms.gle/j2ULEXyF5mwENLyC9" target="_blank" rel="noopener">RSVP</a>
+        <a href="https://www.google.com/maps/search/?api=1&query=Hamshiya+Mahal+37+Ramanathan+Road+Jaffna" target="_blank" rel="noopener">Directions</a>
+        <button id="shareBtn">Share</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true">
+    <div class="qr-card">
+      <button id="closeQr" class="close-qr">×</button>
+      <h2>Scan Invitation QR</h2>
+      <img src="assets/qr/varmisha-qr.png" alt="Varmisha QR Code" />
+      <p>After the event, this page can connect to the photo gallery.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

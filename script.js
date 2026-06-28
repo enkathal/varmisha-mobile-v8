@@ -1,0 +1,35 @@
+const pageNames = [
+  '01 - Cover.png','02 - Cover.png','02 - Invitation.png','03 - Family.png','04 - Grand Entrance (10.30).png','05 - Aarathi Welcome (11.00).png',"06 - Maternal Uncle's Ceremony (11.30).png",'07 - Blessings (12.00).png','08 - Lunch (12.30).png','09 - Photography (1.00).png','10 - Cake Cutting (2.30).png','11 - No Presents.png'
+];
+const pages = pageNames.map(name => `assets/images/${encodeURIComponent(name).replace(/'/g,'%27')}`);
+const intro = document.getElementById('intro');
+const app = document.getElementById('app');
+const viewer = document.getElementById('viewer');
+const frame = document.getElementById('frame');
+const img = document.getElementById('pageImage');
+const loading = document.getElementById('loading');
+const dots = document.getElementById('dots');
+const pageCount = document.getElementById('pageCount');
+const finalActions = document.getElementById('finalActions');
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let index = 0, locked = false, startX = 0, startY = 0, musicPlaying = false;
+function buildDots(){dots.innerHTML='';pages.forEach((_,i)=>{const d=document.createElement('span');if(i===index)d.className='active';dots.appendChild(d);});}
+function render(){loading.classList.remove('hidden');viewer.classList.add('changing');const nextImage=new Image();nextImage.onload=()=>{img.src=pages[index];pageCount.textContent=`${index+1} / ${pages.length}`;[...dots.children].forEach((d,i)=>d.classList.toggle('active',i===index));const isFinal=index===pages.length-1;finalActions.classList.toggle('hidden',!isFinal);frame.classList.toggle('final-page',isFinal);loading.classList.add('hidden');setTimeout(()=>viewer.classList.remove('changing'),40);};nextImage.src=pages[index];}
+function go(to){if(locked)return;const newIndex=Math.max(0,Math.min(pages.length-1,to));if(newIndex===index)return;locked=true;index=newIndex;render();setTimeout(()=>locked=false,320);}
+function next(){go(index+1)}function prev(){go(index-1)}function hideBrowserBar(){try{window.scrollTo(0,1);setTimeout(()=>window.scrollTo(0,1),250);setTimeout(()=>window.scrollTo(0,1),700)}catch(e){}}
+async function enterFullscreen(){try{const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)await el.webkitRequestFullscreen();}catch(e){}}
+async function playMusic(){try{await bgMusic.play();musicPlaying=true;musicBtn.textContent='♫';musicBtn.classList.add('playing');}catch(e){musicPlaying=false;musicBtn.textContent='♪';musicBtn.classList.remove('playing');}}
+function pauseMusic(){bgMusic.pause();musicPlaying=false;musicBtn.textContent='♪';musicBtn.classList.remove('playing');}
+async function begin(){intro.classList.add('hidden');app.classList.remove('hidden');render();hideBrowserBar();enterFullscreen();await playMusic();pages.slice(1).forEach(src=>{const p=new Image();p.src=src;});}
+function toggleMusic(){musicPlaying?pauseMusic():playMusic();}
+document.getElementById('beginBtn').addEventListener('click',begin);
+document.getElementById('nextBtn').addEventListener('click',next);document.getElementById('prevBtn').addEventListener('click',prev);document.getElementById('nextZone').addEventListener('click',next);document.getElementById('prevZone').addEventListener('click',prev);document.getElementById('homeBtn').addEventListener('click',()=>go(0));musicBtn.addEventListener('click',e=>{e.stopPropagation();toggleMusic();});
+document.addEventListener('keydown',e=>{if(app.classList.contains('hidden'))return;if(['ArrowRight','ArrowDown',' '].includes(e.key))next();if(['ArrowLeft','ArrowUp'].includes(e.key))prev();});
+viewer.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;startY=e.changedTouches[0].clientY;},{passive:true});viewer.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;const dy=e.changedTouches[0].clientY-startY;if(Math.max(Math.abs(dx),Math.abs(dy))<35)return;if(Math.abs(dx)>Math.abs(dy))dx<0?next():prev();else dy<0?next():prev();},{passive:true});
+let wheelTimer;viewer.addEventListener('wheel',e=>{e.preventDefault();clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>e.deltaY>0?next():prev(),20);},{passive:false});
+document.getElementById('shareBtn').addEventListener('click',async()=>{const shareData={title:"Varmisha's Manchal Neerattu Vizha",text:'Please join us for Varmisha’s celebration.',url:'https://varmisha.netlify.app/'};try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(shareData.url);alert('Invitation link copied.');}}catch(e){}});
+const qrModal=document.getElementById('qrModal');document.getElementById('qrBtn').addEventListener('click',e=>{e.stopPropagation();qrModal.classList.remove('hidden');});document.getElementById('closeQr').addEventListener('click',()=>qrModal.classList.add('hidden'));qrModal.addEventListener('click',e=>{if(e.target===qrModal)qrModal.classList.add('hidden');});
+window.addEventListener('orientationchange',()=>setTimeout(()=>window.scrollTo(0,1),250));
+buildDots();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
